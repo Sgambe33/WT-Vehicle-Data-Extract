@@ -1,6 +1,14 @@
 import json
+import os
 import subprocess
+import sys
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DATAMINE_LOCATION = os.getenv("DATAMINE_LOCATION", "E:\\War-Thunder-Datamine")
+
 
 def read_updates(file_path):
     """Read the updates.json file and return the list of (commit SHA, date string) tuples sorted chronologically."""
@@ -21,23 +29,37 @@ def read_updates(file_path):
         print(f"Error decoding JSON: {e}")
         return []
 
+
 def checkout_commit(commit_sha):
     """Checkout a specific commit using Git."""
+    sha = commit_sha[0] if isinstance(commit_sha, (tuple, list)) else commit_sha
     try:
+        # In a shallow clone, fetch only that commit; a plain fetch would download its whole history
+        is_shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            capture_output=True, text=True, cwd=DATAMINE_LOCATION
+        ).stdout.strip() == "true"
         subprocess.run(
-            ["git", "checkout", commit_sha[0], "--force"],
+            ["git", "fetch", *(["--depth=1"] if is_shallow else []), "origin", sha],
             check=True,
             text=True,
-            cwd="D:\\War-Thunder-Datamine"
+            cwd=DATAMINE_LOCATION
         )
-        print(f"Checked out commit: {commit_sha}")
+        subprocess.run(
+            ["git", "checkout", sha, "--force"],
+            check=True,
+            text=True,
+            cwd=DATAMINE_LOCATION
+        )
+        print(f"Checked out commit: {sha}")
     except subprocess.CalledProcessError as e:
-        print(f"Error checking out commit {commit_sha}: {e}")
+        print(f"Error checking out commit {sha}: {e}")
 
-def run_main():
+
+def run_main(extra_args=()):
     """Run main.py using Python."""
     try:
-        subprocess.run([".\\.venv\\Scripts\\python.exe", "main.py"], check=True, text=True)
+        subprocess.run([sys.executable, "main.py", *extra_args], check=True, text=True)
         print("main.py executed successfully.")
     except subprocess.CalledProcessError as e:
         print(f"Error running main.py: {e}")
@@ -50,7 +72,7 @@ def main():
         print("No commits found in updates.json.")
         return
 
-    start_date_str = "10-06-2023"
+    start_date_str = "11-06-2023"
     start_date = datetime.strptime(start_date_str, "%d-%m-%Y")
 
     filtered_commits = [
