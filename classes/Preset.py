@@ -1,16 +1,27 @@
-from classes import Weapon
+from dataclasses import dataclass, field
+from classes.Weapon import Weapon
 
 
+@dataclass
 class Preset:
-    def __init__(self):
-        self.name: str = None
-        self.weapons: list[Weapon] = []
+    name: str | None = None
+    weapons: list[Weapon] = field(default_factory=list)
 
     def __str__(self):
         return f"Preset: {self.name}, {self.weapons}"
 
-    def toJson(self):
+    def to_json(self):
         return {
             "name": self.name,
-            "weapons": [weapon.toJson() for weapon in self.weapons]
+            "weapons": [weapon.to_json() for weapon in self.weapons]
         }
+
+    toJson = to_json
+
+    def __hash__(self):
+        return hash(self.name)
+
+    def __eq__(self, other):
+        if isinstance(other, Preset):
+            return self.name == other.name
+        return False

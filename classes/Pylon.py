@@ -1,18 +1,21 @@
-from classes import Weapon
+from dataclasses import dataclass, field
+from classes.Weapon import Weapon
 
 
+@dataclass
 class Pylon:
-    def __init__(self):
-        self.index: int = 1
-        self.used_for_disbalance: bool = True
-        self.selectable_weapons: list[Weapon] = []
+    index: int = 1
+    used_for_disbalance: bool = True
+    selectable_weapons: list[Weapon] = field(default_factory=list)
 
     def __str__(self):
         return f"Pylon: {self.index}, {self.used_for_disbalance}, {self.selectable_weapons}"
 
-    def toJson(self):
+    def to_json(self):
         return {
             "index": self.index,
             "used_for_disbalance": self.used_for_disbalance,
-            "selectable_weapons": [weapon.toJson() for weapon in self.selectable_weapons]
+            "selectable_weapons": [weapon.to_json() for weapon in self.selectable_weapons]
         }
+
+    toJson = to_json
