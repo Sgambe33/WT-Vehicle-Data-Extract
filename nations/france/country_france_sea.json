@@ -34,6 +34,8 @@
    "fr_cruiser_suffren_class_suffren",
    "fr_destroyer_guepard_class_verdun",
    "fr_battleship_richelieu_class_jean_bart",
+   "fr_cruiser_algerie_class",
+   "fr_destroyer_le_hardi_class_le_hardi",
    "fr_vlt2",
    "fr_vlt1",
    "fr_mtb96_vosper",
@@ -58,5 +60,8 @@
    "fr_frigate_corse_class_brestois",
    "fr_elan_class_commandant_domine",
    "fr_frigate_corse_class_corse",
-   "fr_trident_class_glaive_p671"
+   "fr_trident_class_glaive_p671",
+   "fr_lcm_monitor",
+   "fr_vc1",
+   "fr_l990_monitor"
 ]
