@@ -1,106 +1,120 @@
 import json
+import math
 import os
 import subprocess
+from typing import Any
 
-def myFetch(path, isLocal=False):
-    if not isLocal:
-        pass
+_cached_version: str | None = None
+
+
+def fetch_json(path: str) -> dict | None:
+    """Read and deserialize JSON from a local path."""
+    if not path or not os.path.exists(path):
+        return None
     with open(path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
 
-def dictHasKeyInsensitive(dictionary: dict[any], keyName: str):
-    allKeys = [i.lower() for i in dictionary.keys()]
-    return keyName.lower() in allKeys
+def get_json(path: str) -> dict | None:
+    """Safely deserialize JSON file if it exists."""
+    return fetch_json(path)
 
 
-def dictKeysToList(d: dict):
-    return [i for i in d.keys()]
+# Backward-compatibility aliases
+myFetch = fetch_json
+getJson = get_json
 
 
-def dictValuesToList(d: dict):
-    return [i for i in d.values()]
+def has_key_case_insensitive(dictionary: dict, key_name: str) -> bool:
+    """Check if a dictionary has a key matching key_name case-insensitively."""
+    if not isinstance(dictionary, dict) or not key_name:
+        return False
+    lower_target = key_name.lower()
+    return any(k.lower() == lower_target for k in dictionary.keys())
 
 
-def printList(l):
-    for i in l:
-        print(i)
+dictHasKeyInsensitive = has_key_case_insensitive
 
 
-def getJson(path):
-    data = None
-    if os.path.exists(path):
-        with open(path, 'r', encoding="UTF-8") as f:
-            data = json.load(f)
-    return data
+def get_version() -> str | None:
+    """Get the game version from the latest Git commit message of the datamine repo.
 
-def getVersion():
-    """Get the game version from the latest Git commit message."""
+    The result is cached after the first call.
+    """
+    global _cached_version
+    if _cached_version is not None:
+        return _cached_version
+
+    datamine_loc = os.getenv("DATAMINE_LOCATION")
+    if not datamine_loc or not os.path.exists(datamine_loc):
+        return "Unknown"
+
     try:
         commit_message = subprocess.check_output(
             ["git", "log", "-1", "--pretty=%B"],
-            cwd=os.getenv("DATAMINE_LOCATION"),
+            cwd=datamine_loc,
             text=True
         ).strip()
-        return commit_message
-    except subprocess.CalledProcessError as e:
+        _cached_version = commit_message
+        return _cached_version
+    except (subprocess.CalledProcessError, Exception) as e:
         print(f"Error reading Git commit message: {e}")
         return None
-    except Exception as e:
-        print(f"Unexpected error: {e}")
-        return None
 
 
-def value_from_dict(dictionary: dict, key: str, fall_back_value: any = None) -> any:
-    """Get value from a dictionary
-
-    Args:
-        dictionary (dict[any]): Dictionary
-        key (str): Key to search
-        fall_back_value (any, optional): Fallback value if the key not exists in dict. Defaults to None.
-
-    Returns:
-        Any: Any
-    """
-    if dictionary is None or key is None: return fall_back_value
-    return dictionary[key] if key in dictionary else fall_back_value
+getVersion = get_version
 
 
-def proper_round(num):
+def value_from_dict(dictionary: dict | None, key: str, fallback_value: Any = None) -> Any:
+    """Get value from a dictionary with fallback."""
+    if not isinstance(dictionary, dict) or key is None:
+        return fallback_value
+    return dictionary.get(key, fallback_value)
+
+
+def proper_round(num: float | int) -> int:
+    """Round half away from zero."""
     abs_value = abs(num)
     if abs_value - int(abs_value) >= 0.5:
         return int(num) + 1 if num > 0 else int(num) - 1
     return int(num)
 
 
-def traverse_shop(shop, lookup_key: str = None, lookup_attribute: str = "marketplaceItemdefId") -> bool:
+def round_by_value(value: float | int, round_value: float) -> float:
+    """Round value to the nearest multiple of round_value (port of the game's Squirrel round_by_value)."""
+    return math.floor(value / round_value + 0.5) * round_value
+
+
+def calc_battle_rating_from_rank(economic_rank: int) -> float:
+    """Convert an economic rank to a battle rating (port of the game's calcBattleRatingFromRank)."""
+    return round(round_by_value(economic_rank / 3.0 + 1, 0.1), 1)
+
+
+def traverse_shop(shop: Any, lookup_key: str | None = None, lookup_attribute: str = "marketplaceItemdefId") -> bool:
+    """Traverse the nested tech tree shop structure looking for a vehicle attribute."""
     if isinstance(shop, list):
         for techtree in shop:
             if traverse_shop(techtree, lookup_key, lookup_attribute):
                 return True
     elif isinstance(shop, dict):
-        for key in shop:
-            if key != "image" and key != "reqAir":
+        for key, val in shop.items():
+            if key not in ("image", "reqAir"):
                 if "_group" not in key:
-                    try:
-                        if key == lookup_key and value_from_dict(shop[key], lookup_attribute) is not None:
-                            return True
-                    except KeyError:
-                        pass
-                if "_group" in key:
-                    if traverse_shop(shop[key], lookup_key, lookup_attribute):
+                    if key == lookup_key and isinstance(val, dict) and value_from_dict(val, lookup_attribute) is not None:
+                        return True
+                else:
+                    if traverse_shop(val, lookup_key, lookup_attribute):
                         return True
     return False
 
 
-def get_type_key(vehicle_type):
+def get_type_key(vehicle_type: str) -> str:
     type_key_mapping = {
         'fighter': 'aviation',
         'assault': 'aviation',
         'bomber': 'aviation',
         'attack_helicopter': 'helicopters',
         'utility_helicopter': 'helicopters',
-
         'tank': 'army',
         'light_tank': 'army',
         'medium_tank': 'army',
@@ -111,7 +125,6 @@ def get_type_key(vehicle_type):
         'mbv': 'army',
         'hbv': 'army',
         'exoskeleton': 'army',
-
         'ship': 'ships',
         'light_cruiser': 'ships',
         'frigate': 'ships',
@@ -121,26 +134,31 @@ def get_type_key(vehicle_type):
         'submarine': 'ships',
         'battleship': 'ships'
     }
-    type_key_mapping.update({ground_type: 'army' for ground_type in ['light_tank', 'medium_tank', 'heavy_tank', 'tank_destroyer', 'spaa']})
-
     return type_key_mapping.get(vehicle_type, 'boats')
 
 
-def is_vehicle_on_marketplace(shop, identifier, country, vehicle_type) -> bool:
-    country_key = "country_" + country
+def is_vehicle_on_marketplace(shop: dict, identifier: str, country: str, vehicle_type: str) -> bool:
+    if not shop:
+        return False
+    country_key = f"country_{country}"
     type_key = get_type_key(vehicle_type)
-    return traverse_shop(shop[country_key][type_key]["range"], identifier)
+    range_data = shop.get(country_key, {}).get(type_key, {}).get("range")
+    return traverse_shop(range_data, identifier)
 
 
-def is_squadron_vehicle(shop, wpcost, identifier, country, vehicle_type) -> bool:
-    country_key = "country_" + country
+def is_squadron_vehicle(shop: dict, wpcost: dict, identifier: str, country: str, vehicle_type: str) -> bool:
+    country_key = f"country_{country}"
     type_key = get_type_key(vehicle_type)
-    shop_result = traverse_shop(shop[country_key][type_key]["range"], identifier, "isClanVehicle")
-    wpcost_result = value_from_dict(wpcost[identifier], "researchType", False) 
-    return (shop_result or (wpcost_result == "clanVehicle"))
+    range_data = shop.get(country_key, {}).get(type_key, {}).get("range") if shop else None
+    shop_result = traverse_shop(range_data, identifier, "isClanVehicle")
+    wpcost_result = value_from_dict(wpcost.get(identifier, {}) if wpcost else {}, "researchType", False)
+    return shop_result or (wpcost_result == "clanVehicle")
 
 
-def is_pack(shop, identifier, country, vehicle_type) -> bool:
-    country_key = "country_" + country
+def is_pack(shop: dict, identifier: str, country: str, vehicle_type: str) -> bool:
+    if not shop:
+        return False
+    country_key = f"country_{country}"
     type_key = get_type_key(vehicle_type)
-    return traverse_shop(shop[country_key][type_key]["range"], identifier, "gift")
+    range_data = shop.get(country_key, {}).get(type_key, {}).get("range")
+    return traverse_shop(range_data, identifier, "gift")
