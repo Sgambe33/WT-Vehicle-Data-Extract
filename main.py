@@ -1,10 +1,14 @@
+import argparse
 import asyncio
+import json
 from os import path
 from tqdm import tqdm
 
 from db.inserter import update_db
-from utils import *
-from utils.constants import *
+from extractors import create_vehicle
+from utils.constants import COUNTRIES, VEHICLE_FETCH_URI
+from utils.custom_logging import cLogger
+from utils.simple_functions import getJson
 from utils.update_localization import generate_locales
 from utils.updater import update_dataset, update_images
 
@@ -105,9 +109,16 @@ def main(verbose: bool = False):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--skip-images', action='store_true', help='do not update vehicle/modification images')
+    parser.add_argument('--skip-locales', action='store_true', help='do not regenerate localization files')
+    args = parser.parse_args()
+
     update_dataset()
     main(verbose=False)
 
     update_db(verbose=False) # better to not parallelize due to database locking...
-    update_images()
-    generate_locales("./locales")
+    if not args.skip_images:
+        update_images()
+    if not args.skip_locales:
+        generate_locales("./assets/locales")
