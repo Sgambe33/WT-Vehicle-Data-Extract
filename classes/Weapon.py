@@ -1,3 +1,4 @@
+import zlib
 from dataclasses import dataclass, field
 from classes.Ammo import Ammo
 
@@ -23,7 +24,7 @@ class Weapon:
     toJson = to_json
 
     def __hash__(self):
-        return hash((self.name, self.weapon_type))
+        return zlib.crc32(repr((self.name, self.weapon_type)).encode("utf-8"))
 
     def __eq__(self, other):
         if isinstance(other, Weapon):

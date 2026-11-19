@@ -19,7 +19,7 @@ from utils.constants import (
 )
 from utils.custom_logging import cLogger
 from utils.simple_functions import (
-    fetch_json, value_from_dict, get_version, proper_round, calc_battle_rating_from_rank,
+    fetch_json, value_from_dict, get_version, proper_round, calc_battle_rating_from_rank, round_by_value,
     is_vehicle_on_marketplace, is_squadron_vehicle, is_pack
 )
 
@@ -352,7 +352,8 @@ def create_vehicle_data_modifications(vehicle_wpcost: dict) -> set[Modification]
         modification.required_modification = value_from_dict(mod, 'reqModification')
         modification.value = value_from_dict(mod, 'value', 0)
         modification.repair_coeff = value_from_dict(mod, 'repairCostCoef', 0.0)
-        modification.addRank = calc_battle_rating_from_rank(value_from_dict(mod, 'addMrank')) if value_from_dict(mod, 'addMrank') else 0
+        add_mrank = value_from_dict(mod, 'addMrank')
+        modification.add_br = round(round_by_value(add_mrank / 3.0, 0.1), 1) if add_mrank else 0
         mod_dict = value_from_dict(MODIFICATIONS, modification.name)
         if mod_dict is not None:
             icon = value_from_dict(mod_dict, 'image')

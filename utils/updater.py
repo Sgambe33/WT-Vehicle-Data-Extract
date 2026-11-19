@@ -100,8 +100,11 @@ def update_images() -> None:
                 continue
             source = os.path.join(path, file)
             destination = os.path.join(os.path.abspath(dest_dir), file)
-            if not os.path.exists(destination) or not filecmp.cmp(source, destination, shallow=False):
-                shutil.copy2(source, destination)
+            if os.path.exists(destination) and filecmp.cmp(source, destination, shallow=True):
+                if os.stat(source).st_mtime_ns != os.stat(destination).st_mtime_ns:
+                    shutil.copystat(source, destination)
+                continue
+            shutil.copy2(source, destination)
 
 
 _VALID_MOD_ICONS: set[str] | None = None

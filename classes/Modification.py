@@ -1,3 +1,4 @@
+import zlib
 from dataclasses import dataclass, asdict
 
 
@@ -12,10 +13,10 @@ class Modification:
     required_modification: str | None = None
     mod_class: str | None = None
     icon: str | None = None
-    addRank: float = 0
+    add_br: float = 0
 
     def __str__(self):
-        return f"Modification: {self.name}, {self.tier}, {self.repair_coeff}, {self.value}, {self.req_exp}, {self.ge_cost}, {self.required_modification}, {self.addRank}"
+        return f"Modification: {self.name}, {self.tier}, {self.repair_coeff}, {self.value}, {self.req_exp}, {self.ge_cost}, {self.required_modification}, {self.add_br}"
 
     def to_json(self):
         return asdict(self)
@@ -23,7 +24,7 @@ class Modification:
     toJson = to_json
 
     def __hash__(self):
-        return hash(self.name)
+        return zlib.crc32(repr(self.name).encode("utf-8"))
 
     def __eq__(self, other):
         if isinstance(other, Modification):

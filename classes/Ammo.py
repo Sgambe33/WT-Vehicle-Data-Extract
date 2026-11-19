@@ -1,6 +1,5 @@
-import hashlib
-import json
-from dataclasses import dataclass, asdict
+import zlib
+from dataclasses import dataclass, asdict, astuple
 
 
 @dataclass
@@ -28,4 +27,4 @@ class Ammo:
         return False
 
     def __hash__(self):
-        return int(hashlib.sha256(json.dumps(self.to_json()).encode("utf-8")).hexdigest(), 16) % 10 ** 8
+        return zlib.crc32(repr(astuple(self)).encode("utf-8"))

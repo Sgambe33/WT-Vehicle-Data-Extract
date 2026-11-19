@@ -2,13 +2,19 @@ import json
 import math
 import os
 import subprocess
+from functools import lru_cache
 from typing import Any
 
 _cached_version: str | None = None
 
 
+@lru_cache(maxsize=8192)
 def fetch_json(path: str) -> dict | None:
-    """Read and deserialize JSON from a local path."""
+    """Read and deserialize JSON from a local path.
+
+    Cached per process: the same weapon/preset files are read by many vehicles.
+    The returned object is shared, so callers must not mutate it.
+    """
     if not path or not os.path.exists(path):
         return None
     with open(path, 'r', encoding='utf-8') as f:

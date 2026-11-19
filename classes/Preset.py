@@ -1,3 +1,4 @@
+import zlib
 from dataclasses import dataclass, field
 from classes.Weapon import Weapon
 
@@ -19,7 +20,7 @@ class Preset:
     toJson = to_json
 
     def __hash__(self):
-        return hash(self.name)
+        return zlib.crc32(repr(self.name).encode("utf-8"))
 
     def __eq__(self, other):
         if isinstance(other, Preset):
