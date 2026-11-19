@@ -29,7 +29,10 @@ achievements.py
 *FinalShips.json
 *FinalTanks.json
 
-/locales
+/assets/*
+country_*_air.json
+country_*_ground.json
+country_*_sea.json
 
 # Images
 *.png
