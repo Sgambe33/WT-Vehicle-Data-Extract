@@ -84,8 +84,9 @@ def main():
         print(f"No commits found after {start_date_str}.")
         return
 
-    for commit_sha in filtered_commits:
+    for i, commit_sha in enumerate(filtered_commits):
         checkout_commit(commit_sha)
+        is_last = i == len(filtered_commits) - 1
         run_main()
 
 if __name__ == "__main__":

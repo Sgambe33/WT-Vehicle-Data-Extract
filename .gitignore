@@ -7,6 +7,7 @@ __pycache__/
 
 # Virtual environments
 /venv
+/.venv
 pyenv
 
 # IDEs and editors
@@ -21,6 +22,9 @@ wpcost.json
 
 # Project-specific files
 /utils/.env
+/.env
+/logs/
+.pipeline.lock
 diff_viewer.py
 achievements.py
 
