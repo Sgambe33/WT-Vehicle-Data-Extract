@@ -54,6 +54,8 @@
    "us_battleship_oklahoma",
    "us_battleship_north_carolina_class",
    "us_destroyer_gridley",
+   "us_destroyer_mahan_class",
+   "us_erie_class",
    "us_elco_77ft_pt20",
    "us_huckins_78ft_pt95",
    "us_elco_80ft_pt_boat",
@@ -88,5 +90,6 @@
    "us_flagstaff_pgh1",
    "us_frigate_buckley_class_coolbaugh",
    "us_huckins_78ft_pt262",
-   "us_pgm_9_class"
+   "us_pgm_9_class",
+   "us_pce_842_class"
 ]

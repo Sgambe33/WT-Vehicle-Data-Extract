@@ -4,7 +4,7 @@ import json
 import shutil
 from tqdm import tqdm
 from dotenv import load_dotenv
-from utils import cLogger
+from utils.custom_logging import cLogger
 from utils.simple_functions import value_from_dict
 from utils.constants import MODIFICATIONS, COUNTRIES, AIR_CLASSES, GROUND_CLASSES, SEA_CLASSES
 
@@ -100,8 +100,28 @@ def update_images() -> None:
                 continue
             source = os.path.join(path, file)
             destination = os.path.join(os.path.abspath(dest_dir), file)
-            if not os.path.exists(destination) or not filecmp.cmp(source, destination):
-                shutil.copy(source, destination)
+            if os.path.exists(destination) and filecmp.cmp(source, destination, shallow=True):
+                if os.stat(source).st_mtime_ns != os.stat(destination).st_mtime_ns:
+                    shutil.copystat(source, destination)
+                continue
+            shutil.copy2(source, destination)
+
+
+_VALID_MOD_ICONS: set[str] | None = None
+
+
+def get_valid_mod_icons() -> set[str]:
+    global _VALID_MOD_ICONS
+    if _VALID_MOD_ICONS is None:
+        _VALID_MOD_ICONS = set()
+        for mod in MODIFICATIONS.values():
+            if isinstance(mod, dict):
+                icon = mod.get("image")
+                if icon:
+                    cleaned = icon.replace("#ui/gameuiskin#", "").replace("!", "").replace(".avif", "").replace(".png", "")
+                    _VALID_MOD_ICONS.add(cleaned)
+                    _VALID_MOD_ICONS.add(icon)
+    return _VALID_MOD_ICONS
 
 
 def valid_mod_icon(file: str) -> bool:
@@ -111,8 +131,5 @@ def valid_mod_icon(file: str) -> bool:
     Returns:
         bool: True if the icon is valid, False otherwise.
     """
-    for mod in MODIFICATIONS:
-        icon = value_from_dict(MODIFICATIONS[mod], "image")
-        if icon is not None and file in icon:
-            return True
-    return False
+    cleaned = file.replace(".png", "").replace(".avif", "")
+    return cleaned in get_valid_mod_icons()

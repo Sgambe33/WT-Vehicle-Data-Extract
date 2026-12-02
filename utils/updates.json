@@ -56,7 +56,7 @@
   {
     "updateName": "Hornet Sting",
     "version": "2.45.1.111",
-    "commithash": "1c69ae7feb6e3104e97b9cd5a26460dd2fbd80",
+    "commithash": "1c69ae7feb6e3104e97b9cd5a26460dd2fbd8032",
     "date": "30-05-2025"
   },
   {
@@ -91,8 +91,20 @@
   },
   {
     "updateName": "Heavy Cavalry",
-    "version": "2.57.0.8",
-    "commithash": "master",
+    "version": "2.57.1.132",
+    "commithash": "fe43b1bea2e9432c6ca62e6917d4ae67478db5fa",
     "date": "22-06-2026"
+  },
+  {
+    "updateName": "Sky Odissey",
+    "version": "2.59.0.94",
+    "commithash": "2423f3099e2a5ec3f31efdce87b9f4380ea761ec",
+    "date": "16-09-2026"
+  },
+  {
+    "updateName": "Eagle's Shadow",
+    "version": "2.61.0.0",
+    "commithash": "master",
+    "date": "11-11-2026"
   }
 ]

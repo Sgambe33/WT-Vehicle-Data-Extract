@@ -1,27 +1,32 @@
+import zlib
+from dataclasses import dataclass, asdict
+
+
+@dataclass
 class Modification:
-    def __init__(self):
-        self.name: str = None
-        self.tier: int = 0
-        self.repair_coeff: float = 0.0
-        self.value: int = 0
-        self.req_exp: int = 0
-        self.ge_cost: int = 0
-        self.required_modification: str = None
-        self.mod_class: str = None
-        self.icon: str = None
+    name: str | None = None
+    tier: int = 0
+    repair_coeff: float = 0.0
+    value: int = 0
+    req_exp: int = 0
+    ge_cost: int = 0
+    required_modification: str | None = None
+    mod_class: str | None = None
+    icon: str | None = None
+    add_br: float = 0
 
     def __str__(self):
-        return f"Modification: {self.name}, {self.tier}, {self.repair_coeff}, {self.value}, {self.req_exp}, {self.ge_cost}, {self.required_modification}"
+        return f"Modification: {self.name}, {self.tier}, {self.repair_coeff}, {self.value}, {self.req_exp}, {self.ge_cost}, {self.required_modification}, {self.add_br}"
 
-    def toJson(self):
-        return {
-            "name": self.name,
-            "tier": self.tier,
-            "repair_coeff": self.repair_coeff,
-            "value": self.value,
-            "req_exp": self.req_exp,
-            "ge_cost": self.ge_cost,
-            "required_modification": self.required_modification,
-            "mod_class": self.mod_class,
-            "icon": self.icon
-        }
+    def to_json(self):
+        return asdict(self)
+
+    toJson = to_json
+
+    def __hash__(self):
+        return zlib.crc32(repr(self.name).encode("utf-8"))
+
+    def __eq__(self, other):
+        if isinstance(other, Modification):
+            return self.name == other.name
+        return False

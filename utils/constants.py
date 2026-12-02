@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from utils.simple_functions import getJson
 
 load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 
 def read_game_version(version_path: str):
@@ -12,13 +13,16 @@ def read_game_version(version_path: str):
         return f.read()
 
 
-WPCOST = getJson(os.getenv("DATAMINE_LOCATION") + "/char.vromfs.bin_u/config/wpcost.blkx")
-UNIT_TAGS = getJson(os.getenv("DATAMINE_LOCATION") + "/char.vromfs.bin_u/config/unittags.blkx")
-LANG_UNITS = (os.getenv("DATAMINE_LOCATION") + "/lang.vromfs.bin_u/lang/units.csv")
-LANG_WEAPONS = (os.getenv("DATAMINE_LOCATION") + "/lang.vromfs.bin_u/lang/units_weaponry.csv")
-URL_VROMFS = (os.getenv("DATAMINE_LOCATION") + "/aces.vromfs.bin_u/")
-SHOP = getJson(os.getenv("DATAMINE_LOCATION") + "/char.vromfs.bin_u/config/shop.blkx")
-MODIFICATIONS: dict = getJson(os.getenv("DATAMINE_LOCATION") + "/char.vromfs.bin_u/config/modifications.blkx")["modifications"]
+DATAMINE_LOCATION = os.getenv("DATAMINE_LOCATION", "")
+
+WPCOST = getJson(os.path.join(DATAMINE_LOCATION, "char.vromfs.bin_u", "config", "wpcost.blkx")) if DATAMINE_LOCATION else {}
+UNIT_TAGS = getJson(os.path.join(DATAMINE_LOCATION, "char.vromfs.bin_u", "config", "unittags.blkx")) if DATAMINE_LOCATION else {}
+LANG_UNITS = os.path.join(DATAMINE_LOCATION, "lang.vromfs.bin_u", "lang", "units.csv") if DATAMINE_LOCATION else ""
+LANG_WEAPONS = os.path.join(DATAMINE_LOCATION, "lang.vromfs.bin_u", "lang", "units_weaponry.csv") if DATAMINE_LOCATION else ""
+URL_VROMFS = (os.path.join(DATAMINE_LOCATION, "aces.vromfs.bin_u") + "/") if DATAMINE_LOCATION else ""
+SHOP = getJson(os.path.join(DATAMINE_LOCATION, "char.vromfs.bin_u", "config", "shop.blkx")) if DATAMINE_LOCATION else {}
+_modifications_raw = getJson(os.path.join(DATAMINE_LOCATION, "char.vromfs.bin_u", "config", "modifications.blkx")) if DATAMINE_LOCATION else None
+MODIFICATIONS: dict = _modifications_raw.get("modifications", {}) if _modifications_raw else {}
 
 COUNTRIES = ["britain", "china", "france", "germany", "israel", "italy", "japan", "sweden", "usa", "ussr"]
 
@@ -83,7 +87,6 @@ WATCHED_PATHS_IMGS = [
     "atlases.vromfs.bin_u/units"
 ]
 
-BATTLE_RATINGS = [1.0, 1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3, 3.7, 4.0, 4.3, 4.7, 5.0, 5.3, 5.7, 6.0, 6.3, 6.7, 7.0, 7.3, 7.7, 8.0, 8.3, 8.7, 9.0, 9.3, 9.7, 10.0, 10.3, 10.7, 11.0, 11.3, 11.7, 12.0, 12.3, 12.7, 13.0, 13.3, 13.7, 14.0, 14.3, 14.7, 15.0]
 
 GROUND_TYPES: set[str] = {'light_tank', 'medium_tank', 'heavy_tank', 'tank_destroyer', 'spaa'}
 AIR_TYPES: set[str] = {'fighter', 'assault', 'bomber', 'helicopter'}

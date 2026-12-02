@@ -5,12 +5,11 @@ from tqdm import tqdm
 import pandas as pd
 from dotenv import load_dotenv
 from db.models import Vehicle
-from utils import cLogger
+from utils.custom_logging import cLogger
 
 load_dotenv()
 
 DATAMINE_LOCATION = os.getenv("DATAMINE_LOCATION")
-UNITS_LANG = open(os.path.join(os.getenv("DATAMINE_LOCATION"), "lang.vromfs.bin_u/lang/units.csv"), 'r', encoding='utf-8')
 
 LOCALIZATION_TEMPLATE = {
     "vehicles": {},
@@ -50,24 +49,49 @@ ALL_AMMOS: set[str] = set()
 ALL_AMMO_TYPES: set[str] = set()
 ALL_EXPLOSIVES: set[str] = set()
 
-UNITS_LANG_CSV = pd.read_csv(UNITS_LANG, delimiter=';', encoding='utf-8')
-UNITS_LANG_CSV.set_index('<ID|readonly|noverify>', inplace=True)
+_UNITS_LANG_CSV = None
+_MODIFICATIONS_LANG_CSV = None
+_WEAPONRY_LANG_CSV = None
 
-MODIFICATIONS_LANG_CSV = pd.read_csv(os.path.join(os.getenv("DATAMINE_LOCATION"), "lang.vromfs.bin_u/lang/units_modifications.csv"), delimiter=';', encoding='utf-8')
-MODIFICATIONS_LANG_CSV.set_index('<ID|readonly|noverify>', inplace=True)
 
-WEAPONRY_LANG_CSV = pd.read_csv(os.path.join(os.getenv("DATAMINE_LOCATION"), "lang.vromfs.bin_u/lang/units_weaponry.csv"), delimiter=';', encoding='utf-8')
-WEAPONRY_LANG_CSV.set_index('<ID|readonly|noverify>', inplace=True)
+def get_units_csv():
+    global _UNITS_LANG_CSV
+    if _UNITS_LANG_CSV is None:
+        csv_path = os.path.join(os.getenv("DATAMINE_LOCATION", ""), "lang.vromfs.bin_u", "lang", "units.csv")
+        df = pd.read_csv(csv_path, delimiter=';', encoding='utf-8')
+        df.set_index('<ID|readonly|noverify>', inplace=True)
+        _UNITS_LANG_CSV = df
+    return _UNITS_LANG_CSV
+
+
+def get_modifications_csv():
+    global _MODIFICATIONS_LANG_CSV
+    if _MODIFICATIONS_LANG_CSV is None:
+        csv_path = os.path.join(os.getenv("DATAMINE_LOCATION", ""), "lang.vromfs.bin_u", "lang", "units_modifications.csv")
+        df = pd.read_csv(csv_path, delimiter=';', encoding='utf-8')
+        df.set_index('<ID|readonly|noverify>', inplace=True)
+        _MODIFICATIONS_LANG_CSV = df
+    return _MODIFICATIONS_LANG_CSV
+
+
+def get_weaponry_csv():
+    global _WEAPONRY_LANG_CSV
+    if _WEAPONRY_LANG_CSV is None:
+        csv_path = os.path.join(os.getenv("DATAMINE_LOCATION", ""), "lang.vromfs.bin_u", "lang", "units_weaponry.csv")
+        df = pd.read_csv(csv_path, delimiter=';', encoding='utf-8')
+        df.set_index('<ID|readonly|noverify>', inplace=True)
+        _WEAPONRY_LANG_CSV = df
+    return _WEAPONRY_LANG_CSV
 
 
 def get_localized_identifier(identifier, lang, suffix):
-    localized_identifier = UNITS_LANG_CSV.loc[identifier + suffix]
+    localized_identifier = get_units_csv().loc[identifier + suffix]
     return localized_identifier[f'<{lang.capitalize()}>']
 
 
 def get_localized_modification(modification, lang, suffix):
     try:
-        localized_modification = MODIFICATIONS_LANG_CSV.loc["modification/" + modification + suffix]
+        localized_modification = get_modifications_csv().loc["modification/" + modification + suffix]
     except KeyError:
         return None
     return localized_modification[f'<{lang.capitalize()}>']
@@ -75,7 +99,7 @@ def get_localized_modification(modification, lang, suffix):
 
 def get_localized_weaponry(key, lang, suffix):
     try:
-        localized_weapon = WEAPONRY_LANG_CSV.loc[key + suffix]
+        localized_weapon = get_weaponry_csv().loc[key + suffix]
     except KeyError:
         return None
     return localized_weapon[f'<{lang.capitalize()}>']
@@ -121,7 +145,7 @@ def generate_locales(destination_path):
                 pass
 
     cLogger.info("Localizing weapons")
-    for weapon in ALL_WEAPONS:
+    for weapon in tqdm(ALL_WEAPONS):
         for lang in languages:
             try:
                 weapon_name = get_localized_weaponry(f'weapons/{weapon}', lang, "")

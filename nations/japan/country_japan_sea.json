@@ -53,6 +53,7 @@
    "jp_destroyer_tade",
    "jp_destroyer_kagero",
    "jp_destroyer_suzutsuki",
+   "jp_cruiser_takao",
    "jp_kusen_tei_13_1944",
    "jp_type_t1_1941",
    "jp_type38_1944",
@@ -84,5 +85,6 @@
    "jp_t14_class_mod02",
    "jp_escort_hiburi_class_shisaka",
    "jp_pc301_kari_class",
-   "jp_ujishima_msc"
+   "jp_ujishima_msc",
+   "jp_type9_pt809"
 ]
