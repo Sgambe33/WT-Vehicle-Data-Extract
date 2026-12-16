@@ -1,5 +1,6 @@
 [
    "spad_13",
+   "spad_13_event",
    "hp_12",
    "ucav_mq_1_predator_uk_killstreak",
    "jaguar_is",
@@ -16,6 +17,7 @@
    "cf_188a_canada",
    "fa_18f_block_2_raaf",
    "f_16a_block_15_adf_britain_killstreak",
+   "f_35a_raaf",
    "b_48_firecrest",
    "dh_110_sea_vixen",
    "sea_hawk_fga6",
@@ -166,6 +168,7 @@
    "hawk_t1a",
    "hawk_200",
    "hawk_200_rda",
+   "mig_29k_india",
    "stirling_mk1",
    "stirling_mk3",
    "lincoln_b2",

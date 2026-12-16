@@ -103,8 +103,14 @@
   },
   {
     "updateName": "Eagle's Shadow",
-    "version": "2.61.0.0",
-    "commithash": "master",
+    "version": "2.61.0.65",
+    "commithash": "872142b06588d682128b64f4edc4732cda8ead30",
     "date": "11-11-2026"
+  },
+  {
+    "updateName": "Spectre 35",
+    "version": "2.63.0.0",
+    "commithash": "master",
+    "date": "16-12-2026"
   }
 ]

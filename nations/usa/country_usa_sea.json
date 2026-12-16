@@ -56,6 +56,11 @@
    "us_destroyer_gridley",
    "us_destroyer_mahan_class",
    "us_erie_class",
+   "us_cruiser_juneau_class",
+   "us_sub_cachalot",
+   "us_sub_porpoise",
+   "us_sub_plunger",
+   "us_sub_dolphin",
    "us_elco_77ft_pt20",
    "us_huckins_78ft_pt95",
    "us_elco_80ft_pt_boat",
@@ -91,5 +96,6 @@
    "us_frigate_buckley_class_coolbaugh",
    "us_huckins_78ft_pt262",
    "us_pgm_9_class",
-   "us_pce_842_class"
+   "us_pce_842_class",
+   "us_mark6"
 ]
